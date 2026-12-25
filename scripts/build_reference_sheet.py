@@ -4589,6 +4589,632 @@ for _i13 in _M13_YOK_YER:
 # <<< M13 SONU (sekil kaynaklari Y1, Y4, Y5)
 
 
+# ===========================================================================
+# --- 7g. M14: Curutme zinciri ek bloklari (2026-11-08) ---------------------------------
+# Ek on kayit raporlar/konsey_2026-10-29/ON_KAYIT_EK_CURUTME_2026-11-08.md. Butun sayilar
+# results/q1/curutme_2026-11-08/ altindaki sonuc dosyalarindan okunur; elle sayi yazilmaz (kural esikleri
+# on kaydin §5-§12'sindendir). Bolum M13'ten sonra, 'Sabit dizgeler'den once gelir; onceki satirlar kaymaz.
+# ===========================================================================
+_M14_K = "results/q1/curutme_2026-11-08/"
+_M14_OK = "raporlar/konsey_2026-10-29/ON_KAYIT_EK_CURUTME_2026-11-08.md"
+_M14_SAPMA = "raporlar/konsey_2026-10-29/ON_KAYIT_SAPMALAR_CURUTME_2026-11-08.md"
+_M14_BAS = ["Nicelik", "Kestirim", "%90", "%95", "Dosya", "Anahtar yolu"]
+_M14_GB = "goruntu bootstrap'i (B = 2000), tohum degiskenligini tasimaz"
+_M14_TB = "kosular uzerinden t araligi (birlesik varyans, df 5), goruntulere ve panele kosullu"
+
+
+def _m14(ad, kaynak, fn):
+    L.append(f"\n### {ad}\n")
+    try:
+        fn()
+    except (KeyError, TypeError, IndexError, ValueError, OSError, ZeroDivisionError, AttributeError) as e_:
+        _hata(e_)
+    L.append(f"_Kaynak: {kaynak}_\n")
+
+
+def _m14j(ad):
+    J = load(_M14_K + ad)
+    if J is None:
+        raise OSError(_M14_K + ad)
+    return J
+
+
+def _m14r(ad, etiket, yol, nd=3):
+    """Noktali yol -> tablo satiri; yolun ucundaki sozluk kestirim, ci90, ci95 tasir."""
+    x = _m14j(ad)
+    for k_ in yol.split("."):
+        x = x[k_]
+    return [etiket, _m9s(x["kestirim"], nd, True), _m9a(x["ci90"], nd, True), _m9a(x["ci95"], nd, True), f"`{ad}`", f"`{yol}`"]
+
+
+def _m14b(ad):
+    return _m14j(ad)["sonuc"]["tum_modeller"]
+
+
+def _m14hucre(ad, hucreler):
+    H = _m14b(ad)["hucreler"]
+    T(["Hucre", "n", "sigma", "rho", "omega", "w (%)", "Temiz (%)", "Modeller: sigma / rho / w / temiz"],
+      [[h_, H[h_]["n"], _m9s(H[h_]["sigma"], 3, True), _m9s(H[h_]["rho"], 3, True), _m9s(H[h_]["omega"]), _m9s(H[h_]["w"], 2),
+        _m9s(H[h_]["temiz"], 2), "; ".join(f"{a_} {_m9s(v_['sigma'], 3, True)} / {_m9s(v_['rho'], 3, True)} / {_m9s(v_['w'], 2)} / "
+                                          f"{_m9s(v_['temiz'], 2)}" for a_, v_ in H[h_]["model"].items())] for h_ in hucreler if h_ in H])
+
+
+sec("M14: Curutme zinciri ek bloklari (2026-11-08)",
+    f"{_M14_K} (cozumleme_*.json, B109_ayrisim_*.json, B118_ayrisim_son.json, D_maskeleme.json, D_b10/, G/, V_scrp_*); {_M14_OK}")
+L.append(f"08-10.11.2026'da kosan ek on kayitli bloklardir (A, B, C1, C2, D, G, B1-09, B1-18). Karar etiketleri `{_M14_OK}` §5-§12 "
+         f"kurallarindandir; sapmalar `{_M14_SAPMA}` dosyasindadir. Log olcek, bolunmus yari kestirici. Iki aralik turu vardir ve "
+         f"karistirilmaz: A, B, C1, C2 ve G'de {_M14_GB}; B1-09 ve B1-18'de {_M14_TB}. V-scr+ modellerinin cekismeli egitimi "
+         "tohum suresi sinirinda KIRPILMISTIR (M14.2).\n")
+L.append("SAPMA SONRASI isaretleri (on kayit §15; kayitlar sapma dosyasinda): S1 = A:matris adiminin zaman asimiyla yinelenmesi, S2 = 08.11 "
+         "kesintisinin V_scrp_s2401 AT asamasini kirpmasi, S3 = tohum sure sinirinin asilmasi (V_scrp_s2401, V_scrp_s2402, V_IN21k_s2501).\n")
+T(["Alt bolum", "Isaret", "Hukme etkisi"],
+  [["M14.1 A", "SAPMA SONRASI (S1)", "yok"], ["M14.2 B", "SAPMA SONRASI (S2, S3)", "bilinmiyor; blok betimsel"],
+   ["M14.3 C1", "SAPMA SONRASI (S3)", "yok"], ["M14.3 C2, yalniz olcek etkilesimi", "SAPMA SONRASI (S3)", "yok"],
+   ["M14.4 D", "SAPMA SONRASI (S2, S3)", "yok"], ["M14.5 G", "SAPMA SONRASI (S2, S3)", "yok"], ["M14.6 B1-09 ve B1-18", "isaret yok", "-"]])
+
+
+def _m14_1():
+    b_ = "sonuc.tum_modeller.blok_sonucu."
+    s_ = []
+    for ad, et in (("cozumleme_A.json", "birincil, 22 model"), ("cozumleme_A_d28.json", "ikincil, 28 modelli matris; ayni hucreler, bagimsiz yineleme degil")):
+        s_ += [_m14r(ad, f"rho_T(V-IN) ({et})", b_ + "rho_T_V_IN"),
+               _m14r(ad, f"sigma_T(V-IN) - sigma_T(R224-IN) ({et})", b_ + "sigma_T_fark_VIN_eksi_R224IN"),
+               _m14r(ad, f"rho_T(V-scr) (betimsel; {et})", b_ + "ikincil_sifirdan.rho_T_V_scr"),
+               _m14r(ad, f"sigma_T(V-scr) - sigma_T(R224-scr) (betimsel; {et})", b_ + "ikincil_sifirdan.sigma_T_fark_Vscr_eksi_R224scr")]
+    T(_M14_BAS, s_)
+    k_ = _m14b("cozumleme_A.json")["blok_sonucu"]
+    L.append(f"Hukum (§5): rho satiri {k_['rho_etiketi']}, sigma satiri {k_['sigma_etiketi']}. Sigma satirinin tek XCiT'li panelde de negatif "
+             "oldugu on kayittan once biliniyordu (§1). Panel: " + ", ".join(_m14j("cozumleme_A.json")["meta"]["panel"]) + ".\n")
+    _m14hucre("cozumleme_A.json", ["V-scr", "V-IN", "R224-scr", "R224-IN", "C1-R32"])
+
+
+_m14("M14.1 A: uc XCiT'li ayna paneli (SAPMA SONRASI S1)", f"`{_M14_K}cozumleme_A.json`, `{_M14_K}cozumleme_A_d28.json` sonuc.tum_modeller", _m14_1)
+
+
+def _m14_2():
+    b_ = "sonuc.tum_modeller.blok_sonucu."
+    k_ = _m14b("cozumleme_B.json")["blok_sonucu"]
+    e_ = k_["eslesme"]
+    T(_M14_BAS, [_m14r("cozumleme_B.json", "sigma(V-scr+) - sigma(R224-scr)", b_ + "sigma_fark_Vscrp_eksi_R224scr"),
+                 _m14r("cozumleme_B.json", "rho(V-scr+) - rho(R224-scr) (ikincil)", b_ + "rho_fark_Vscrp_eksi_R224scr"),
+                 _m14r("cozumleme_B.json", "sigma(V-scr+) - sigma(V-scr) (ikincil)", b_ + "sigma_fark_Vscrp_eksi_Vscr")])
+    L.append(f"Eslesme (blok_sonucu.eslesme): temiz fark {_m9s(e_['temiz_fark_puan'], 2, True)} puan (esik {e_['temiz_esik']:g}, tutuyor "
+             f"{_m9e(e_['temiz_tutuyor'])}); w farki {_m9s(e_['w_fark_puan'], 2, True)} puan (esik {e_['w_esik']:g}, tutuyor {_m9e(e_['w_tutuyor'])}); "
+             f"tohum {e_['tohum_n']}. Hukum (§6): {k_['karar']}. Kod etiketi `etiket_bilgi_icin` = {k_.get('etiket_bilgi_icin', '-')} yalniz bilgidir, "
+             "destek degildir.\n")
+    h_ = _m14b("cozumleme_B.json")["hucreler"]
+    L.append("Tohum bazinda (turetilmis, kural disi; model eksi R224-scr hucre ortalamasi, puan): "
+             + "; ".join(f"{a_} temiz {_m9s(v_['temiz'] - h_['R224-scr']['temiz'], 2, True)}, w {_m9s(v_['w'] - h_['R224-scr']['w'], 2, True)}"
+                         for a_, v_ in h_["V-scr+"]["model"].items()) + ".\n")
+    s_ = []
+    for t_ in ("2401", "2402"):
+        m_, q_ = _m14j(f"V_scrp_s{t_}_manip.json"), _m14j(f"V_scrp_s{t_}_sure_siniri.json")
+        s_.append([q_["takma"], _m9s(m_["temiz_dogrulama_en_iyi"], 2), _m9s(m_["esik"], 2), m_["durum"], q_["durum"], q_["secilen_epok"],
+                   q_["son_biten_epok"], f"{q_['sinir_s']:g}", "KIRPILMIS OLABILIR" if q_["kirpilmis_olabilir"] else "hayir"])
+    T(["Model", "Temiz asama en iyi dogrulama (%)", "Esik", "Manipulasyon", "AT durumu", "Secilen AT epogu", "Son biten AT epogu",
+       "Tohum siniri (s)", "Kirpilma isareti"], s_)
+    p_ = _m14j("B_pilot.json")
+    L.append(f"Pilot (`B_pilot.json`): epok suresi {_m9s(p_['epok_suresi_s'], 1)} s, E_temiz {p_['E_temiz']}, gpu_paylasimli {_m9e(p_['gpu_paylasimli'])}.\n")
+    _m14hucre("cozumleme_B.json", ["V-scr+", "V-scr", "R224-scr"])
+
+
+_m14("M14.2 B: V-scr+ (sifirdan ViT-Tiny, guclu temiz tarif; KIRPILMIS cekismeli egitim, SAPMA SONRASI S2 S3, betimsel)",
+     f"`{_M14_K}cozumleme_B.json` sonuc.tum_modeller; `{_M14_K}V_scrp_s2401_manip.json`, `V_scrp_s2402_manip.json`, "
+     "`V_scrp_s2401_sure_siniri.json`, `V_scrp_s2402_sure_siniri.json`, `B_pilot.json`", _m14_2)
+
+
+def _m14_3():
+    b_ = "sonuc.tum_modeller.blok_sonucu."
+    T(_M14_BAS, [_m14r("cozumleme_C1.json", "C1: sigma(V-IN21k) - sigma(V-IN)", b_ + "sigma_fark_VIN21k_eksi_VIN"),
+                 _m14r("cozumleme_C1.json", "C1: rho(V-IN21k) - rho(V-IN)", b_ + "rho_fark_VIN21k_eksi_VIN"),
+                 _m14r("cozumleme_C2.json", "C2: sigma(R224-SWSL) - sigma(R224-IN)", b_ + "sigma_fark_SWSL_eksi_R224IN"),
+                 _m14r("cozumleme_C2.json", "C2: olcek etkilesimi (betimsel)", b_ + "olcek_etkilesimi")])
+    L.append(f"Hukum: C1 (§7) {_m14b('cozumleme_C1.json')['blok_sonucu']['karar']}; C2 (§8) {_m14b('cozumleme_C2.json')['blok_sonucu']['karar']}. "
+             "On egitim verileri eslesmedigi icin etkilesim betimseldir.\n")
+    _m14hucre("cozumleme_C2.json", ["V-IN21k", "V-IN", "R224-SWSL", "R224-IN"])
+
+
+_m14("M14.3 C1 ve C2: buyuk olcekli on egitim (C1 ve C2 etkilesimi SAPMA SONRASI S3)", f"`{_M14_K}cozumleme_C1.json`, `{_M14_K}cozumleme_C2.json` sonuc.tum_modeller", _m14_3)
+
+
+def _m14_4():
+    J = _m14j("D_maskeleme.json")
+    T(["Model", "Temiz, ilk n (%)", "PGD-10 (%)", "AutoAttack (%)", "Fark (puan)", "Isaretli"],
+      [[m_, _m9s(v_["temiz_dogruluk_matris"], 2), _m9s(v_["pgd10_dogruluk"], 2), _m9s(v_["aa_dogruluk"], 2), _m9s(v_["fark_puan"], 2),
+        _m9e(v_["isaretli"])] for m_, v_ in J["modeller"].items()])
+    f_ = [v_["fark_puan"] for v_ in J["modeller"].values()]
+    L.append(f"n = {J['n']}, esik {J['esik_puan']:g} puan; fark araligi {_m9s(min(f_), 2)}; {_m9s(max(f_), 2)} puan; isaretli: "
+             f"{', '.join(J['isaretli']) or 'yok'}. Hukum (§9): {'isaretli model var' if J['isaretli'] else 'maskeleme isareti yok'}.\n")
+    s_ = []
+    for ad, et in (("D_b10/mantel_cifar10.json", "girdi gradyani kosinusu (B10 yinelemesi)"), ("G/mantel_cka_temiz.json", "dogrusal CKA, temiz (G, birincil)"),
+                   ("G/mantel_cka_pgd.json", "dogrusal CKA, PGD (G, ikincil)")):
+        S_ = _m14j(ad)["sinamalar"]
+        for k_ in ("ham", "ana_etki_artik", "kismi_omega"):
+            s_.append([et, k_, S_[k_]["K"], S_[k_]["cift_sayisi"], _m9s(S_[k_]["istatistik"], 3, True), _m9p(S_[k_]["p_tek"]), S_[k_]["perm"],
+                       f"`{ad}` `sinamalar.{k_}`"])
+    T(["Olcu", "Sinama", "K", "Cift", "r", "Tek yonlu p", "Permutasyon", "Dosya ve anahtar yolu"], s_)
+
+
+_m14("M14.4 D: maskeleme denetimi ve 28 modelli Mantel sinamalari (SAPMA SONRASI S2 S3)",
+     f"`{_M14_K}D_maskeleme.json` modeller, n, esik_puan, isaretli; `{_M14_K}D_b10/mantel_cifar10.json`, `{_M14_K}G/mantel_cka_temiz.json`, "
+     f"`{_M14_K}G/mantel_cka_pgd.json` sinamalar", _m14_4)
+
+
+def _m14_5():
+    g_ = _m14b("cozumleme_G.json")["blok_sonucu"]
+    X = _m14j("kesif_G_vscrp_dislanmis.json")
+    x_ = X["sonuc_vscrp_dislanmis"]
+    if X.get("KESIFSEL_ON_KAYITLI_DEGIL") is not True:
+        raise ValueError("kesif isareti yok")
+
+    def st(et, d_, km, kr):
+        a_ = d_["artik_fark_V_eksi_R_bootstrap"]
+        return [et, d_["n_model"], _m9s(d_["egim"], 3, True), _m9s(d_["artik_fark_V_eksi_R"], 4, True), _m9a(a_["ci90"], 4, True), _m9a(a_["ci95"], 4, True),
+                km["K"], _m9s(km["istatistik"], 3, True), _m9s(km["p_tek"], 4), kr]
+    T(["Kosu", "n model", "Egim (sigma ~ omega)", "Artik farki V - R", "%90", "%95", "Mantel K", "CKA kismi omega r", "Tek yonlu p", "Etiket"],
+      [st("ON KAYITLI (iki KIRPILMIS V-scr+ modeli dahil)", g_, g_["mantel"]["kismi_omega"], g_["karar"]),
+       st("KESIFSEL, on kayitli degil: V-scr+ dislanmis", x_, x_["mantel_cka_temiz"]["kismi_omega"],
+          x_["kural_G_kod_etiketi_bilgi_icin"] + " (yalniz bilgi)")])
+    d_ = g_["artik_fark_V_eksi_R"]
+    p_ = g_["mantel"]["kismi_omega"]
+    L.append(f"Kural (§10) kosul kosul: artik farki <= -0,15 {_m9e(d_ <= -0.15)}; artik farki > -0,05 {_m9e(d_ > -0.05)}; kismi Mantel pozitif "
+             f"{_m9e(p_['istatistik'] > 0 and p_['p_tek'] < 0.05)}; kismi Mantel sifira yakin {_m9e(p_['p_tek'] >= 0.05 and abs(p_['istatistik']) < 0.10)}. "
+             f"'Ya da' kosulu artik farkiyla saglanir; hukum {g_['karar']}. B'nin eslesme kosullari tutmadigi icin G, dogruluk karistiricisi "
+             "sorusunun birincil okumasidir (§6, §10).\n")
+    kp_ = x_["mantel_cka_pgd"]["kismi_omega"]
+    L.append(f"KESIFSEL, V-scr+ dislanmis PGD CKA kismi omega Mantel: K = {kp_['K']}, r {_m9s(kp_['istatistik'], 3, True)}, tek yonlu p "
+             f"{_m9s(kp_['p_tek'], 4)}.\n")
+    t_ = X["ek_tani_aile_terimi"]
+    L.append("KESIFSEL ek tani (kural disi, araliksiz): sigma ~ omega + aile modelinde aile katsayisi V - R "
+             + "; ".join(f"{e_} {_m9s(t_[a_]['aile_terimli_model']['aile_katsayisi_V_eksi_R'], 3, True)} (n = {t_[a_]['n']}, ham sigma farki "
+                         f"{_m9s(t_[a_]['ham_sigma_farki_V_eksi_R'], 3, True)})"
+                         for a_, e_ in (("tum_15_model", "butun modeller"), ("vscrp_haric_13_model", "V-scr+ haric"))) + ".\n")
+
+
+_m14("M14.5 G: omega-duzeltmeli benzerlik ve dogrusal CKA (SAPMA SONRASI S2 S3)",
+     f"`{_M14_K}cozumleme_G.json` sonuc.tum_modeller.blok_sonucu; `{_M14_K}kesif_G_vscrp_dislanmis.json` (KESIFSEL) sonuc_vscrp_dislanmis, "
+     "ek_tani_aile_terimi", _m14_5)
+
+
+def _m14_bolge(h_, x):
+    k_, (a_, b_), (c_, e_) = x["kestirim"], x["ci90"], x["ci95"]
+    if h_ == "H1":
+        return "H dogru" if k_ <= -0.20 else ("H yanlis" if k_ > -0.15 else "ara")
+    if h_ == "H2":
+        return "H dogru" if k_ >= 0.10 else ("H yanlis" if k_ <= 0 else "ara")
+    if a_ >= -0.10 and b_ <= 0.10:
+        return "H dogru"
+    return "H yanlis" if (c_ > 0 or e_ < 0) and abs(k_) > 0.10 else "ara"
+
+
+def _m14_6():
+    y_ = "b4.F_B4.karsitliklar."
+    s_, b_ = [], {}
+    for ad, et in (("B109_ayrisim_e4.json", "eps 4/255"), ("B109_ayrisim_e16.json", "eps 16/255"), ("B109_ayrisim_pgd50.json", "PGD-50"),
+                   ("B118_ayrisim_son.json", "son kontrol noktasi")):
+        K_ = _m14j(ad)["b4"]["F_B4"]["karsitliklar"]
+        for h_ in ("H1", "H2", "H3"):
+            b_[et, h_] = _m14_bolge(h_, K_[h_])
+            s_.append([et] + _m14r(ad, h_, y_ + h_) + [b_[et, h_]])
+    T(["Kosul"] + _M14_BAS + ["Bolge (§11, §12)"], s_)
+    n9 = [v_ for (e_, _), v_ in b_.items() if not e_.startswith("son")]
+    L.append("Hukum B1-09 (§11): " + ("uc kosulun hepsinde H dogru bolgesi; 'at eps = 8/255 under PGD-10' kaydi tetiklenmez"
+                                      if set(n9) == {"H dogru"} else ("H yanlis bolgesine dusen kosul var; kayit eklenir" if "H yanlis" in n9 else "ara deger var; betimsel")) + ".\n")
+    s0 = load(_M9_J4)["b4"]["F_B4"]["karsitliklar"]["H1"]["kestirim"]
+    s1 = _m14j("B118_ayrisim_son.json")["b4"]["F_B4"]["karsitliklar"]["H1"]["kestirim"]
+    Y = _m14b("cozumleme_B118.json")["blok_sonucu"]["yorunge"]
+    hc = lambda h_, e_: np.mean([v_["epoklar"][e_]["sigma"] for v_ in Y.values() if v_["hucre"] == h_])
+    L.append(f"Secilen kontrol noktasinda H1 {_m9s(s0, 3, True)} (`{_M9_J4}` b4.F_B4.karsitliklar.H1.kestirim); son eksi secilen "
+             f"{_m9s(s1 - s0, 3, True)} (mutlak deger < 0,10 {_m9e(abs(s1 - s0) < 0.10)}).\n")
+    fk = {e_: hc("V-IN", e_) - hc("R224-IN", e_) for e_ in ("10", "20", "30")}
+    T(["Ortak epok", "sigma(V-IN)", "sigma(R224-IN)", "Fark (turetilmis; aralik yok)", "<= 0"],
+      [[e_, _m9s(hc("V-IN", e_), 3, True), _m9s(hc("R224-IN", e_), 3, True), _m9s(v_, 3, True), _m9e(v_ <= 0)] for e_, v_ in fk.items()])
+    ds = all(b_["son kontrol noktasi", h_] == "H dogru" for h_ in ("H1", "H2", "H3")) and abs(s1 - s0) < 0.10
+    L.append("Hukum B1-18 (§12): " + ("son kontrol noktasinda uc satir H dogru bolgesinde; 'at the selected checkpoint' kaydi gerekmez" if ds
+                                      else "uc satirin hepsi H dogru bolgesinde degil") + "; ara epok yorungesi betimsel, "
+             + ("her ortak epokta fark <= 0" if max(fk.values()) <= 0 else "fark her ortak epokta <= 0 degil") + ".\n")
+
+
+_m14("M14.6 B1-09 ve B1-18: saldiri gucu, eps ve kontrol noktasi secimi",
+     f"`{_M14_K}B109_ayrisim_e4.json`, `B109_ayrisim_e16.json`, `B109_ayrisim_pgd50.json`, `B118_ayrisim_son.json` b4.F_B4.karsitliklar; "
+     f"`{_M14_K}cozumleme_B118.json` sonuc.tum_modeller.blok_sonucu.yorunge.<kosu>.epoklar.<epok>.sigma; `{_M9_J4}`", _m14_6)
+
+
+_M14_E = "kesif_ek_okumalar.json"
+
+
+def _m14e():
+    X = _m14j(_M14_E)
+    if X.get("KESIFSEL_ON_KAYITLI_DEGIL") is not True:
+        raise ValueError("kesif isareti yok")
+    return X
+
+
+def _m14_7():
+    A = _m14e()["a_hucre_duzeyi"]
+    ad_ = {"eps8_secilen": "eps 8/255, PGD-10, secilen", "eps4": "eps 4/255", "eps16": "eps 16/255", "pgd50": "PGD-50", "son": "son kontrol noktasi"}
+    L.append("Deger kaynagi ayrisim dosyalarindaki `b4.F_B4.degerler` alanidir; hucre ortalamasi ve t araligi KESIFSELDIR, on kayitli degildir ve "
+             "M14.6'daki hukumleri degistirmez. Aralik yalniz V-scr icin (uc tohum, t, df 2) verilir. Bant: rho icin +-0.10.\n")
+    T(["Kosul", "Hucre", "rho ort", "rho %90", "rho tohumlar", "rho bant disinda", "sigma ort", "sigma %90", "sigma tohumlar"],
+      [[ad_[k_], h_, _m9s(v_["rho"]["kestirim"], 3, True), _m9a(v_["rho"]["ci90"], 3, True) if "ci90" in v_["rho"] else "-",
+        " / ".join(_m9s(x_, 3, True) for x_ in v_["rho"]["tohumlar"]), _m9e(v_["rho"]["bant_disinda"]),
+        _m9s(v_["sigma"]["kestirim"], 3, True), _m9a(v_["sigma"]["ci90"], 3, True) if "ci90" in v_["sigma"] else "-",
+        " / ".join(_m9s(x_, 3, True) for x_ in v_["sigma"]["tohumlar"])] for k_, d_ in A.items() for h_, v_ in d_["hucreler"].items()])
+
+
+_m14("M14.7 Bes kosulda 2x2 hucrelerinin rho ve sigma degerleri (KESIFSEL)",
+     f"`{_M14_K}{_M14_E}` a_hucre_duzeyi.<kosul>.hucreler.<hucre>.{{rho,sigma}}; `{_M9_J4}` ve `{_M14_K}` B109_ayrisim_e4/e16/pgd50.json, "
+     "B118_ayrisim_son.json b4.F_B4.degerler", _m14_7)
+
+
+def _m14_8():
+    X = _m14e()
+    L.append("Bu alt bolumun tumu KESIFSELDIR, on kayitli degildir ve hicbir hukme girmez.\n")
+    B_ = X["b_G_kumesi"]
+    T(["G kumesi", "n V / n R", "omega araligi V", "omega araligi R", "R araligi disindaki V modeli", "Aile ici egim V", "Aile ici egim R",
+       "V artigi, yalniz R dogrusuna gore (uzatma)"],
+      [[e_, f"{B_[k_]['n_V']} / {B_[k_]['n_R']}", _m9a(B_[k_]["omega_araligi_V"]), _m9a(B_[k_]["omega_araligi_R"]),
+        B_[k_]["R_omega_araligi_disinda_kalan_V_modeli"], _m9s(B_[k_]["egim_V"], 3, True), _m9s(B_[k_]["egim_R"], 3, True),
+        _m9s(B_[k_]["V_artigi_yalniz_R_dogrusuna_gore"], 3, True)] for k_, e_ in (("tum_15_model", "butun modeller"), ("vscrp_haric_13_model", "V-scr+ haric"))])
+    T(["Hucre cifti", "sigma farki", "%90", "%95", "Temiz fark (puan)", "w farki (puan)", "omega farki", "Ortak egimle beklenen sigma farki",
+       "B'nin iki eslesme esigi tutuyor"],
+      [[k_, _m9s(v_["sigma_farki"], 3, True), _m9a(v_["ci90"], 3, True), _m9a(v_["ci95"], 3, True), _m9s(v_["temiz_fark_puan"], 2, True),
+        _m9s(v_["w_fark_puan"], 2, True), _m9s(v_["omega_farki"], 3, True), _m9s(v_["ortak_egimle_beklenen_sigma_farki"], 3, True),
+        _m9e(v_["iki_esik_tutuyor"])] for k_, v_ in X["c_yakin_ciftler"]["ciftler"].items()])
+    L.append(f"Cift araliklari: {_M14_GB}. Ciftler sifirdan ViT icermez; H1'in karistiricisini cozmez.\n")
+    D_ = X["d_tohum_duzeyi"]
+    a_, c_ = D_["A"], D_["C2"]
+    T(["Kosular uzerinden t (birlesik varyans)", "Kestirim", "%90", "%95", "df"],
+      [[e_, _m9s(q_["kestirim"], 3, True), _m9a(q_["ci90"], 3, True), _m9a(q_["ci95"], 3, True), q_["df"]] for e_, q_ in (
+          ("A: sigma_T(V-IN) - sigma_T(R224-IN)", a_["sigma_T_farki_kosular_uzerinden_t"]),
+          ("C2: sigma(R224-SWSL) - sigma(R224-IN)", c_["sigma_farki_SWSL_eksi_R224IN_kosular_uzerinden_t"]),
+          ("C2: olcek etkilesimi", c_["olcek_etkilesimi_kosular_uzerinden_t"]))])
+    L.append("A, sigma_T farki tek panel uyesiyle: " + "; ".join(f"{k_} {_m9s(v_, 3, True)}" for k_, v_ in
+             a_["sigma_T_farki_tek_panel_uyesiyle"]["degerler"].items()) + ". A tohum degerleri M14.1, C2 tohum degerleri M14.3 hucre tablolarindadir.\n")
+    L.append("C2, tohumlar arasi sigma farki (en buyuk eksi en kucuk): " + "; ".join(f"{k_} {_m9s(v_, 3)}" for k_, v_ in c_["tohumlar_arasi_fark"].items()) + ".\n")
+
+
+_m14("M14.8 Ek okumalar: G kumesi, gurbuzlugu yakin hucre ciftleri, tohum duzeyi (KESIFSEL)",
+     f"`{_M14_K}{_M14_E}` b_G_kumesi, c_yakin_ciftler.ciftler, d_tohum_duzeyi; betik `experiments/q1_curutme_kesif_ek.py`", _m14_8)
+
+# <<< M14 SONU (curutme zinciri ek bloklari)
+
+
+# --- 7h. M15: Curutme konseyi ic gecerlilik cozumlemeleri (2026-11-07) ------------------
+# Konseyin (raporlar/curutme_2026-11-07/01_ic_gecerlilik.md, bulgular B1-01 ... B1-19) MEVCUT matrisler uzerinde
+# kostugu KESIFSEL, on kayit disi cozumlemeler. Butun sayilar results/q1/curutme_2026-11-07/*.json dosyalarindan
+# okunur; elle sayi yazilmaz. Bolum M14'ten sonra, 'Sabit dizgeler'den once gelir; onceki satirlar kaymaz.
+# cikarim.json icindeki guc_ve_MDE alani BILEREK alinmaz (post-hoc guc hesabi metne girmez).
+# ===========================================================================
+_M15_K = "results/q1/curutme_2026-11-07/"
+_M15_BAS = ["Nicelik", "Kestirim", "%90", "%95", "Dosya", "Anahtar yolu"]
+
+
+def _m15j(ad):
+    J = load(_M15_K + ad)
+    if J is None:
+        raise OSError(_M15_K + ad)
+    return J
+
+
+def _m15x(ad, yol):
+    x = _m15j(ad)
+    for k_ in yol.split("."):
+        x = x[k_]
+    return x
+
+
+def _m15r(ad, etiket, yol, nd=3):
+    """Yolun ucundaki sozluk (kestirim ya da ort), ci90 ve ci95 tasir."""
+    x = _m15x(ad, yol)
+    return [etiket, _m9s(x.get("kestirim", x.get("ort")), nd, True), _m9a(x["ci90"], nd, True), _m9a(x["ci95"], nd, True), f"`{ad}`", f"`{yol}`"]
+
+
+def _m15s(ad, kalemler, nd=3, plus=True):
+    """Tekil degerler: (etiket, yol) -> Nicelik | Deger | Dosya | Anahtar yolu."""
+    s_ = []
+    for et, yol in kalemler:
+        v_ = _m15x(ad, yol)
+        d_ = "; ".join(_m9s(u_, nd, plus) for u_ in v_) if isinstance(v_, list) else (_m9e(v_) if isinstance(v_, bool) else _m9s(v_, nd, plus))
+        s_.append([et, d_, f"`{ad}`", f"`{yol}`"])
+    T(["Nicelik", "Deger", "Dosya", "Anahtar yolu"], s_)
+
+
+sec("M15: Curutme konseyi ic gecerlilik cozumlemeleri (2026-11-07)",
+    f"{_M15_K} (her_ikisi_tutarli.json, olcek.json, ayrisim.json, olcekli_etki.json, cikarim.json); raporlar/curutme_2026-11-07/01_ic_gecerlilik.md")
+L.append("07.11.2026 curutme konseyinin ic gecerlilik merceginin, 20 modelli MEVCUT matrisler uzerinde kostugu cozumlemelerdir. HEPSI KESIFSELDIR: "
+         "on kayitta yoktur, hicbir hukme girmez ve Holm ailesine dahil degildir. Aksi yazilmadikca log olcek, bolunmus yari kestirici, hedef-dogru "
+         "protokol; araliklar kosular uzerinden t araligidir (goruntulere ve panele kosullu). `cikarim.json` icindeki `guc_ve_MDE` alani bu foye "
+         "ALINMAMISTIR (post-hoc guc hesabi metne girmez).\n")
+
+
+# 25.12.2026 (hakem bulgusu M1): tutarli her-ikisi-dogru protokolunde panel uyesinin w'si ese gore degisir; simetrik/G payi gecersizdir.
+_M15_PAY_NOT = " (bu protokolde iki terimli pay tanimi gecersizdir, bkz. M17)"
+
+
+def _m15_1():
+    a_ = "her_ikisi_tutarli.json"
+    L.append("Tanim (dosyanin kendi alani): " + str(_m15x(a_, "tanim")) + "\n")
+    T(_M15_BAS, [_m15r(a_, "rho(V-scr) = K-b, CIFAR-10, tutarli her-ikisi-dogru", "cifar10.K-b"),
+                 _m15r(a_, "H1 (A^sigma_scr), CIFAR-10, tutarli her-ikisi-dogru", "cifar10.B4.H1"),
+                 _m15r(a_, "H2 (I^sigma), CIFAR-10, tutarli her-ikisi-dogru", "cifar10.B4.H2"),
+                 _m15r(a_, "H3 (A^rho_scr), CIFAR-10, tutarli her-ikisi-dogru", "cifar10.B4.H3"),
+                 _m15r(a_, "rho(V-scr) = K-b, CIFAR-100, tutarli her-ikisi-dogru", "cifar100.K-b")])
+    _m15s(a_, [("simetrik pay q, CIFAR-10, ortalama" + _M15_PAY_NOT, "cifar10.q_ort"), ("simetrik pay q, CIFAR-10, tohumlar" + _M15_PAY_NOT, "cifar10.q"),
+               ("kaynak acigi G, CIFAR-10, tohumlar", "cifar10.G"), ("K-b TOST p (+-0,10), CIFAR-10", "cifar10.K-b.tost_p"),
+               ("H3 TOST p (+-0,10), CIFAR-10", "cifar10.B4.H3.tost_p"), ("simetrik pay q, CIFAR-100, ortalama" + _M15_PAY_NOT, "cifar100.q_ort"),
+               ("simetrik pay q, CIFAR-100, tohumlar" + _M15_PAY_NOT, "cifar100.q"), ("K-b TOST p (+-0,10), CIFAR-100", "cifar100.K-b.tost_p")], plus=False)
+    b_, e_ = "ayrisim.json", "e_her_ikisi_dogru."
+    L.append("On kayit tanimli (yari tutarli) her-ikisi-dogru surumu (`src/analysis/protokoller.py`: T ortak maskede, kosegendeki w hedef-dogru):\n")
+    T(_M15_BAS, [_m15r(b_, "rho(V-scr) = K-b, CIFAR-10, on kayit tanimli her-ikisi-dogru", e_ + "cifar10.K-b"),
+                 _m15r(b_, "H1, CIFAR-10, on kayit tanimli her-ikisi-dogru", e_ + "cifar10.B4.H1"),
+                 _m15r(b_, "H2, CIFAR-10, on kayit tanimli her-ikisi-dogru", e_ + "cifar10.B4.H2"),
+                 _m15r(b_, "H3, CIFAR-10, on kayit tanimli her-ikisi-dogru", e_ + "cifar10.B4.H3"),
+                 _m15r(b_, "rho(V-scr) = K-b, CIFAR-100, on kayit tanimli her-ikisi-dogru", e_ + "cifar100.K-b")])
+    _m15s(b_, [("simetrik pay q, CIFAR-10, ortalama (on kayit tanimli)", e_ + "cifar10.K-a_q_ort"),
+               ("simetrik pay q, CIFAR-100, ortalama (on kayit tanimli)", e_ + "cifar100.K-a_q_ort")], plus=False)
+
+
+_m14("M15.1 Her-ikisi-dogru protokolunde ayrisim (bulgu B1-01; KESIFSEL)",
+     f"`{_M15_K}her_ikisi_tutarli.json` cifar10, cifar100; `{_M15_K}ayrisim.json` e_her_ikisi_dogru", _m15_1)
+
+
+def _m15_2():
+    a_ = "olcek.json"
+    L.append("Tanim (dosyanin kendi alani): " + str(_m15x(a_, "tanim")) + "\n")
+    _m15s(a_, [("rho(V-scr) sifir gecisi, kappa, CIFAR-10", "cifar10.rho_V_sifir_gecisi_kappa"),
+               ("rho(V-scr) %90 araligi +-0,10 icinde, en kucuk kappa, CIFAR-10", "cifar10.rho_V_ci90_band_icinde_kappa_min"),
+               ("rho(V-scr) %90 araligi +-0,10 icinde, en buyuk kappa, CIFAR-10", "cifar10.rho_V_ci90_band_icinde_kappa_max"),
+               ("H3 %90 araligi +-0,10 icinde, en kucuk kappa, CIFAR-10", "cifar10.H3_ci90_band_icinde_kappa_min"),
+               ("H3 %90 araligi +-0,10 icinde, en buyuk kappa, CIFAR-10", "cifar10.H3_ci90_band_icinde_kappa_max"),
+               ("rho(V-scr) sifir gecisi, kappa, CIFAR-100", "cifar100.rho_V_sifir_gecisi_kappa"),
+               ("rho(V-scr) %90 araligi +-0,10 icinde, en kucuk kappa, CIFAR-100", "cifar100.rho_V_ci90_band_icinde_kappa_min"),
+               ("rho(V-scr) %90 araligi +-0,10 icinde, en buyuk kappa, CIFAR-100", "cifar100.rho_V_ci90_band_icinde_kappa_max")], nd=3)
+    L.append("h olcegi (h = -log(1 - T/100); Onerme 2'nin protokolden bagimsiz olcegi):\n")
+    T(_M15_BAS, [_m15r(a_, "rho(V-scr) = K-b, h olcegi, CIFAR-10", "cifar10.h_olcegi.K-b"),
+                 _m15r(a_, "H1, h olcegi, CIFAR-10", "cifar10.h_olcegi.B4.H1"),
+                 _m15r(a_, "H2, h olcegi, CIFAR-10", "cifar10.h_olcegi.B4.H2"),
+                 _m15r(a_, "H3, h olcegi, CIFAR-10", "cifar10.h_olcegi.B4.H3"),
+                 _m15r(a_, "rho(V-scr) = K-b, h olcegi, CIFAR-100", "cifar100.h_olcegi.K-b")])
+    _m15s(a_, [("simetrik pay q, h olcegi, CIFAR-10, ortalama", "cifar10.h_olcegi.q_ort"),
+               ("H3 TOST p (+-0,10), h olcegi, CIFAR-10", "cifar10.h_olcegi.B4.H3.tost_p"),
+               ("simetrik pay q, h olcegi, CIFAR-100, ortalama", "cifar100.h_olcegi.q_ort")], plus=False)
+    s_ = []
+    for vk_ in ("cifar10", "cifar100"):
+        for r_ in _m15x(a_, vk_ + ".satirlar"):
+            if abs(float(r_["kappa"]) - round(float(r_["kappa"]) * 2) / 2) < 1e-9:
+                s_.append([vk_, _m9s(r_["kappa"], 2, True), _m9s(r_.get("q_ort"), 3), _m9s(r_.get("rho_V"), 3, True), _m9a(r_.get("rho_V_ci90"), 3, True),
+                           _m9e(r_.get("rho_V_ci90_band_icinde"))] + [("-" if r_.get(h_) is None else _m9s(r_[h_], 3, True)) for h_ in ("H1", "H2", "H3")])
+    L.append("Olcek ailesi taramasi (yarim adimli kappa satirlari; kappa 0 log, kappa 1 logit):\n")
+    T(["Veri kumesi", "kappa", "q", "rho(V-scr)", "rho(V-scr) %90", "+-0,10 icinde", "H1", "H2", "H3"], s_)
+
+
+_m14("M15.2 Olcek ailesi ve h olcegi (bulgu B1-02; KESIFSEL)", f"`{_M15_K}olcek.json` cifar10, cifar100", _m15_2)
+
+
+def _m15_3():
+    a_ = "ayrisim.json"
+    L.append("(a) w'nin beyaz kutu saldirisina bagliligi (B1-11): yalniz w AutoAttack degeriyle degistirilir, T PGD-10 kalir; duyarlilik degil farkli "
+             "bir bolusturmedir. Uyari (dosyanin kendi alani): " + str(_m15x(a_, "a_w_saldiri_bagimliligi.uyari")) + "\n")
+    k_ = "a_w_saldiri_bagimliligi."
+    _m15s(a_, [("H1 kaymasi", k_ + "kayma.H1"), ("H2 kaymasi", k_ + "kayma.H2"), ("H3 kaymasi", k_ + "kayma.H3"),
+               ("H3 yeni nokta", k_ + "kayma.H3_yeni_nokta"), ("simetrik pay q, yeni ortalama", k_ + "kayma.q_yeni_ort"),
+               ("simetrik pay q, yeni, tohumlar", k_ + "kayma.q_tohum_yeni")]
+          + [(f"hucre ortalamasi d_omega, {h_}", k_ + "hucre_ort_d_omega." + h_) for h_ in _m15x(a_, k_ + "hucre_ort_d_omega")])
+    L.append("(b) Hucreler arasi capraz benzerlik (B1-04): hucre cifti basina ortalama log tau.\n")
+    T(["Hucre cifti", "ort. log tau", "cift sayisi", "en kucuk", "en buyuk"],
+      [[c_.replace("|", " x "), _m9s(v_["ort_log_tau"], 3, True), v_.get("n_cift", "-"), _m9s(v_.get("min"), 3, True), _m9s(v_.get("max"), 3, True)]
+       for c_, v_ in _m15x(a_, "b_capraz_benzerlik").items() if isinstance(v_, dict) and "ort_log_tau" in v_])
+    L.append("(c) Yari simetri uyumu (B1-14): potansiyel payi, dolasim ve serbest egim.\n")
+    k_ = "c_hodge_ve_serbest_potansiyel."
+    _m15s(a_, [("potansiyel payi (ortalama r)", k_ + "potansiyel_payi_ortalama_r"), ("dolasim RMS", k_ + "dolasim_rms"),
+               ("yari farki gurultu RMS", k_ + "yari_fark_gurultu_rms"), ("dolasim, yarilar arasi korelasyon", k_ + "dolasim_yarilar_arasi_korelasyon"),
+               ("serbest potansiyelin omega egimi b", k_ + "serbest_potansiyel_omega_egimi.egim_b"),
+               ("serbest egim R2", k_ + "serbest_potansiyel_omega_egimi.R2"), ("b ile rho(V-scr) kaymasi", k_ + "b_ile_rho_kaymasi.V-scr_ort"),
+               ("b ile H3 kaymasi", k_ + "b_ile_rho_kaymasi.H3_kayma")])
+    L.append("(d) H1'in ham simetrik bilesen ve omega bolusu:\n")
+    k_ = "d_H1_bolusu."
+    _m15s(a_, [("H1 (yeniden)", k_ + "H1_yeniden"), ("H1, ham simetrik bilesen", k_ + "H1_ham_simetrik_bilesen"),
+               ("H1, eksi yarim delta omega", k_ + "H1_eksi_yarim_delta_omega"), ("H2, ham simetrik bilesen", k_ + "H2_ham_simetrik_bilesen"),
+               ("H2, omega bileseni", k_ + "H2_omega_bileseni")])
+    L.append("(f) sigma ile temiz dogruluk (B1-03): CNN'ler uzerinden dogrusal uyum; V-scr icin ongoru DISDEGERLEMEDIR. Uyari (dosyanin kendi alani): "
+             + str(_m15x(a_, "f_sigma_temiz_dogruluk.uyari")) + "\n")
+    k_ = "f_sigma_temiz_dogruluk."
+    _m15s(a_, [("egim, sigma / temiz puan (14 CNN)", k_ + "egim_sigma_temiz_puan_basina"), ("r (14 CNN)", k_ + "r"), ("p (14 CNN)", k_ + "p"),
+               ("egim (yalniz kendi 7 CNN)", k_ + "yalniz_kendi_CNN.egim"), ("r (yalniz kendi 7 CNN)", k_ + "yalniz_kendi_CNN.r"),
+               ("V-scr ortalama artigi (yalniz kendi 7 CNN cizgisi)", k_ + "yalniz_kendi_CNN.V-scr_ort_artik")])
+    _m15s(a_, [("temiz dogruluk araligi, 14 CNN (%)", k_ + "x_araligi")], nd=2, plus=False)
+    T(["CNN disi model", "Temiz (%)", "sigma", "CNN cizgisi ongorusu", "artik"],
+      [[m_, _m9s(v_["temiz"], 2), _m9s(v_["sigma"], 3, True), _m9s(v_["cnn_cizgisi_ongorusu"], 3, True), _m9s(v_["artik"], 3, True)]
+       for m_, v_ in _m15x(a_, k_ + "cnn_disi_artiklar").items()])
+    L.append("(g) Panel uyeligi rastgele etki sayilirsa (B1-12): panel jackknife ile kosu standart hatasinin birlesimi, normal yaklasim.\n")
+    T(["Nicelik", "Kestirim", "%90 (birlesik, normal)", "SE panel jackknife", "SE kosu", "Anahtar yolu"],
+      [[n_, _m9s(v_["tam"], 3, True), _m9a(v_["ci90_birlesik_normal"], 3, True), _m9s(v_["se_panel_jackknife"], 4), _m9s(v_["se_kosu"], 4),
+        f"`g_panel_rastgele_etki.{n_}`"] for n_, v_ in _m15x(a_, "g_panel_rastgele_etki").items() if isinstance(v_, dict) and "ci90_birlesik_normal" in v_])
+
+
+_m14("M15.3 Ayrisim denetimleri: w saldirisi, capraz benzerlik, yari simetri uyumu, temiz dogruluk, panel (B1-03, B1-04, B1-11, B1-12, B1-14; KESIFSEL)",
+     f"`{_M15_K}ayrisim.json` a_w_saldiri_bagimliligi, b_capraz_benzerlik, c_hodge_ve_serbest_potansiyel, d_H1_bolusu, f_sigma_temiz_dogruluk, "
+     "g_panel_rastgele_etki", _m15_3)
+
+
+def _m15_4():
+    a_, k_ = "olcekli_etki.json", "olcekli_etki."
+    _m15s(a_, [("H1 / CNN'ler arasi SD (10 birim)", k_ + "H1_bolu_sd_cnn_10_birim"), ("H1 / panel SD (7 uye)", k_ + "H1_bolu_sd_panel_7"),
+               ("z, V-scr (10 CNN birimi)", k_ + "z.V-scr.z_cnn_10_birim"), ("z, V-IN (10 CNN birimi)", k_ + "z.V-IN.z_cnn_10_birim"),
+               ("z, XCiT-S12 (10 CNN birimi)", k_ + "z.XCiT.z_cnn_10_birim"), ("CNN'ler arasi sigma SD (10 birim)", k_ + "sd_cnn_10_birim"),
+               ("CNN'ler arasi sigma ortalamasi (10 birim)", k_ + "ort_cnn_10_birim"), ("panel sigma SD (7 uye)", k_ + "sd_panel_7"),
+               ("panel sigma araligi", k_ + "panel_aralik")])
+    L.append("Not (dosyanin kendi alani): " + str(_m15x(a_, k_ + "not")) + "\n")
+    L.append("Uc bilesenli belirsizlik (tohum, goruntu ve panel uyeligi; B1-12):\n")
+    T(["Nicelik", "Kestirim", "%90 (uc bilesen)", "panel jackknife varyans payi", "Anahtar yolu"],
+      [[n_, _m9s(v_["nokta"], 3, True), _m9a(v_["ci90_uc_bilesen"], 3, True), _m9s(v_["panel_jk_varyans_payi"], 2),
+        f"`uc_bilesenli_belirsizlik.{n_}`"] for n_, v_ in _m15x(a_, "uc_bilesenli_belirsizlik").items() if isinstance(v_, dict) and "nokta" in v_])
+    L.append("Not (dosyanin kendi alani): " + str(_m15x(a_, "uc_bilesenli_belirsizlik.not")) + "\n")
+
+
+_m14("M15.4 Olcekli etki ve uc bilesenli belirsizlik (B1-12, B1-19; KESIFSEL)",
+     f"`{_M15_K}olcekli_etki.json` olcekli_etki, uc_bilesenli_belirsizlik", _m15_4)
+
+
+def _m15_5():
+    a_ = "cikarim.json"
+    T(["Nicelik", "Kestirim", "SE (Welch)", "df (Welch)", "p ham (Welch)", "p Holm (Welch)", "Anahtar yolu"],
+      [[h_, _m9s(v_["kestirim"], 3, True), _m9s(v_["se_welch"], 4), _m9s(v_["df_welch"], 2), _m9s(v_["p_ham_welch"], 4), _m9s(v_["p_holm_welch"], 4),
+        f"`welch_F_B4.{h_}`"] for h_, v_ in _m15x(a_, "welch_F_B4").items() if isinstance(v_, dict) and "kestirim" in v_])
+    L.append("Not (dosyanin kendi alani): " + str(_m15x(a_, "welch_F_B4.not")) + "\n")
+    _m15s(a_, [(k_, "delta_taramasi.ozet." + k_) for k_, v_ in _m15x(a_, "delta_taramasi.ozet").items() if isinstance(v_, (int, float))], nd=4, plus=False)
+    _m15s(a_, [("hucre varyanslari, en buyuk / en kucuk, sigma", "varyans_heterojenligi.sigma.en_buyuk_en_kucuk_varyans_orani"),
+               ("hucre varyanslari, en buyuk / en kucuk, rho", "varyans_heterojenligi.rho.en_buyuk_en_kucuk_varyans_orani")], nd=1, plus=False)
+    _m15s(a_, [("rho etkilesimi, nokta", "rho_etkilesimi_nokta"), ("Holm, tek ailede aile buyuklugu", "holm_aileleri.aile_buyuklugu")])
+    L.append(f"Tek 15'lik Holm ailesinde karari degisen sinama sayisi: {len(_m15x(a_, 'holm_aileleri.tek_ailede_karari_degisen'))}.\n")
+
+
+_m14("M15.5 Cikarim denetimleri: Welch, esdegerlik siniri taramasi, varyans heterojenligi (B1-06, B1-13; KESIFSEL)",
+     f"`{_M15_K}cikarim.json` welch_F_B4, delta_taramasi.ozet, varyans_heterojenligi, holm_aileleri", _m15_5)
+
+# <<< M15 SONU (curutme konseyi ic gecerlilik cozumlemeleri)
+
+
+
+
+# ===========================================================================
+# --- 7i. M16: B blogunun ikinci makinedeki bagimsiz tekrari (2026-12-03) ---------------
+# On kaydi results/q1_research/ONKAYIT_SAPMALAR.md, "03.12.2026, ... (K8, sapma)" kaydi. Butun sayilar
+# results/q1/curutme_2026-11-08/ofis_B/ altindaki JSON dosyalarindan (ana makinenin pilotu bir ust dizindeki
+# B_pilot.json'dan) okunur; elle sayi yazilmaz. Bolum M15'ten sonra, 'Sabit dizgeler'den once gelir; onceki
+# satirlar kaymaz.
+# ===========================================================================
+_M16_K = "results/q1/curutme_2026-11-08/"
+_M16_BAS = ["Nicelik", "Deger", "Dosya", "Anahtar yolu"]
+
+
+def _m16x(ad, yol):
+    x = load(_M16_K + ad)
+    if x is None:
+        raise OSError(_M16_K + ad)
+    for k_ in yol.split("."):
+        x = x[k_]
+    return x
+
+
+def _m16s(kalemler):
+    """(etiket, dosya, yol, basamak) -> tablo satiri; basamak None ise deger oldugu gibi yazilir."""
+    s_ = []
+    for et, ad, yol, nd in kalemler:
+        v_ = _m16x(ad, yol)
+        s_.append([et, _m9e(v_) if (nd is None or isinstance(v_, bool)) else _m9s(v_, nd), f"`{ad}`", f"`{yol}`"])
+    T(_M16_BAS, s_)
+
+
+sec("M16: B blogunun ikinci makinedeki bagimsiz tekrari (2026-12-03)",
+    f"{_M16_K}ofis_B/ (yer_denetimi/yer_denetimi.json, B_pilot.json, B_esik.json, V_scrp_ofis_s2401_manip.json, "
+    f"V_scrp_ofis_s2402_manip.json); {_M16_K}B_pilot.json; results/q1_research/ONKAYIT_SAPMALAR.md")
+L.append("SAPMA SONRASI (K8, 03.12.2026). KESTIRIM URETMEDI; hukme girmez. Kosunun kendisi `results/q1_research/ONKAYIT_SAPMALAR.md` icinde onceden yazilmis bir "
+         "ayrilistir (K8, sapma). Iki tohumun temiz asamasi manipulasyon esigini gecemedigi icin kural geregi cekismeli asama "
+         "baslamadi. B blogunun M14.2'deki betimsel sonucu degismez.\n")
+
+
+def _m16_1():
+    a_ = "ofis_B/yer_denetimi/yer_denetimi.json"
+    _m16s([("panel hucresi sayisi", a_, "ozet.n_hucre", None),
+           ("en buyuk mutlak fark (puan)", a_, "ozet.en_buyuk_mutlak_fark_puan", 2),
+           ("ortalama mutlak fark (puan)", a_, "ozet.ortalama_mutlak_fark_puan", 2),
+           ("en kucuk ornek uyumu", a_, "ozet.en_dusuk_ornek_uyumu", 4),
+           ("sonuc", a_, "ozet.sonuc", None)])
+    L.append("Olcut (dosyanin kendi alani): " + str(_m16x(a_, "ozet.olcut")).replace("|", "\\|") + "\n")
+
+
+_m14("M16.1 Yer denetimi: panel hucreleri, ikinci makine eksi ana makine", f"`{_M16_K}ofis_B/yer_denetimi/yer_denetimi.json` ozet", _m16_1)
+
+
+def _m16_2():
+    a_ = "ofis_B/B_pilot.json"
+    _m16s([("epok suresi (s), ikinci makine", a_, "epok_suresi_s", 1),
+           ("E_temiz (epok), ikinci makine", a_, "E_temiz", None),
+           ("gpu_paylasimli, ikinci makine", a_, "gpu_paylasimli", None),
+           ("E_temiz (epok), ana makine", "B_pilot.json", "E_temiz", None)])
+
+
+_m14("M16.2 Pilot ve temiz asamanin epok butcesi", f"`{_M16_K}ofis_B/B_pilot.json`, `{_M16_K}B_pilot.json`", _m16_2)
+
+
+def _m16_3():
+    k_ = [("manipulasyon esigi (temiz dogrulama, %)", "ofis_B/B_esik.json", "esik", 2)]
+    for t_ in ("2401", "2402"):
+        a_ = f"ofis_B/V_scrp_ofis_s{t_}_manip.json"
+        k_ += [(f"tohum {t_}, en iyi temiz dogrulama (%)", a_, "temiz_dogrulama_en_iyi", 2),
+               (f"tohum {t_}, esik (%)", a_, "esik", 2),
+               (f"tohum {t_}, kosulan temiz epok", a_, "epochs_run", None),
+               (f"tohum {t_}, durum", a_, "durum", None)]
+    _m16s(k_)
+
+
+_m14("M16.3 Manipulasyon denetimi (KALDI ise cekismeli asama baslamaz)",
+     f"`{_M16_K}ofis_B/B_esik.json`, `V_scrp_ofis_s2401_manip.json`, `V_scrp_ofis_s2402_manip.json`", _m16_3)
+
+# <<< M16 SONU (B blogunun ikinci makinedeki bagimsiz tekrari)
+
+
+# ===========================================================================
+# --- 7j. M17: Kaynak aciginin uc terimli ayrisimi (2026-12-25) --------------------------
+# KESIFSEL, on kayitli degil. Dayanak raporlar/hakem_2026-12-25/01_hakem_ve_kisaltma_plani.md M1; betik
+# experiments/q1_kesif_uc_terimli_ayrisim.py. Butun sayilar results/q1/curutme_2026-11-07/uc_terimli_ayrisim.json
+# dosyasindan okunur; elle sayi yazilmaz. Bolum M16'dan sonra, 'Sabit dizgeler'den once gelir; onceki satirlar kaymaz.
+# ===========================================================================
+_M17_J = "uc_terimli_ayrisim.json"
+_M17_VERI = (("CIFAR-10", "cifar10"), ("CIFAR-100", "cifar100"))
+_M17_PROT = (("hedef-dogru", "hedef_dogru"), ("tutarli her-ikisi-dogru", "her_ikisi_dogru"), ("on kayit tanimli her-ikisi-dogru", "kayit_tanimli"))
+_M17_TERIM = ("G", "simetrik", "yonlu", "panel_kaymasi", "simetrik_bolu_simetrik_arti_yonlu")
+
+sec("M17: Kaynak aciginin uc terimli ayrisimi (2026-12-25)",
+    f"{_M15_K}{_M17_J}; experiments/q1_kesif_uc_terimli_ayrisim.py; raporlar/hakem_2026-12-25/01_hakem_ve_kisaltma_plani.md M1")
+L.append("KESIFSELDIR: on kayitta yoktur, hicbir hukme girmez ve Holm ailesine dahil degildir. Kaynak acigi G uc terime ayrilir: G = simetrik + yonlu + "
+         "panel kaymasi; simetrik = sigma_R - sigma_V, yonlu = -(rho_R - rho_V)/2, panel kaymasi = panel uyesinin log w'sinin ResNet ile ortak maske "
+         "eksi ViT ile ortak maske farki (panel ortalamasi). Hedef-dogru protokolde ve T'nin ortak, w'nin hedef-dogru maskede oldugu on kayit tanimli "
+         "surumde panel kaymasi sifirdir ve simetrik/G payi gecerlidir. T ve w ortak maskede hesaplaninca panel kaymasi sadelesmez; M15.1'deki "
+         "simetrik/G paylari bu yuzden gecersizdir ve metne girmez, pay simetrik/(simetrik + yonlu) olarak okunur. Log olcek, bolunmus yari, uc tohum cifti.\n")
+
+
+def _m17_1():
+    s_ = []
+    for ve, vy in _M17_VERI:
+        for pe, py in _M17_PROT:
+            s_.append([ve, pe] + [_m9s(_m15x(_M17_J, f"{vy}.{py}.{k_}.ortalama"), 3) for k_ in _M17_TERIM] + [f"`{vy}.{py}`"])
+    T(["Veri", "Protokol", "G", "simetrik", "yonlu", "panel kaymasi", "simetrik/(simetrik + yonlu)", "Anahtar yolu"], s_)
+
+
+_m14("M17.1 Uc terim ve pay, uc tohum ciftinin ortalamasi (KESIFSEL)",
+     f"`{_M15_K}{_M17_J}` <veri>.<protokol>.<terim>.ortalama; KESIFSEL_ON_KAYITLI_DEGIL alani tasir", _m17_1)
+
+
+def _m17_2():
+    s_ = []
+    for ve, vy in _M17_VERI:
+        for k_ in _M17_TERIM:
+            y_ = f"{vy}.her_ikisi_dogru.{k_}.tohumlar"
+            s_.append([ve, "simetrik/(simetrik + yonlu)" if "_bolu_" in k_ else k_.replace("_", " "),
+                       "; ".join(_m9s(u_, 3) for u_ in _m15x(_M17_J, y_)), f"`{y_}`"])
+    T(["Veri", "Terim", "Tohum ciftleri 1; 2; 3", "Anahtar yolu"], s_)
+
+
+_m14("M17.2 Tutarli her-ikisi-dogru protokol, tohum ciftleri (KESIFSEL)", f"`{_M15_K}{_M17_J}` <veri>.her_ikisi_dogru.<terim>.tohumlar", _m17_2)
+
+
+def _m17_3():
+    s_ = []
+    for ve, vy in _M17_VERI:
+        a_ = f"{vy}.artis_her_ikisi_dogru_eksi_hedef_dogru"
+        s_.append([ve] + [_m9s(_m15x(_M17_J, f"{a_}.{k_}"), 3) for k_ in ("G", "simetrik", "yonlu", "panel_kaymasi")] + [f"`{a_}`"])
+    T(["Veri", "G artisi", "simetrik", "yonlu", "panel kaymasi", "Anahtar yolu"], s_)
+
+
+_m14("M17.3 Hedef-dogrudan tutarli her-ikisi-dogruya geciste artisin dokumu (KESIFSEL)",
+     f"`{_M15_K}{_M17_J}` <veri>.artis_her_ikisi_dogru_eksi_hedef_dogru", _m17_3)
+
+# <<< M17 SONU (uc terimli ayrisim)
+
+
 # --- 8. Sabit dizgeler -----------------------------------------------------------
 sec("Sabit dizgeler (artefakttan OKUNMAYAN, elle tasinmis literaller)",
     "scripts/build_reference_sheet.py (satir numaralari calisma aninda bulunur)")
