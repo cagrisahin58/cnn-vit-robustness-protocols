@@ -2,7 +2,7 @@
 # the cell tables, the verdict table, the frozen analysis script, the addendum
 # scripts, the council-round outputs, the exploratory outputs of 7 November 2026
 # and the outputs of the second addendum, computed when this release was built
-# (source revision 5b2b3a2).
+# (source revision fd3e281).
 # The registration texts define their own frozen-body digest (the document up to
 # its freeze appendix); those digests are recorded inside the documents and in
 # results/C1_REFERANS_FOYU.md, sections M9.8 and M10.6. The full-file digest of the
